@@ -13,10 +13,11 @@
 - Fixed compatibility molten metal bucket capability
 - Fixed Ladle fluid rendering on belt
 - Fixed Light Bulb network update behavior #176 / #174
+- Fixed Ladle entity filling by faucet #117
 
 ### Gameplay Changes
 - Adjusted faucet fluid stream width
-- Faucet can no longer float in the air 
+- Faucet can no longer float in the air
 - Adjusted Foundry ponder scene
 - Light Bulbs now independent when no frequency set
 - Fixed incorrect tag for Coal Coke Blocks #155
