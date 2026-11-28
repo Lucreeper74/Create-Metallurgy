@@ -159,7 +159,6 @@
   "createmetallurgy.ponder.light_bulbs.text_1": "Лампы накаливания — альтернатива редстоун-фонарям",
   "createmetallurgy.ponder.light_bulbs.text_2": "Они излучают свет пропорционально силе сигнала редстоуна",
   "createmetallurgy.ponder.light_bulbs.text_3": "Доступны лампы всех цветов",
-  "createmetallurgy.ponder.light_bulbs.text_4": "Помещение предмета в слот адреса позволяет объединить лампы в сеть",
   "createmetallurgy.ponder.tag.metalwork": "Металлообработка",
   "createmetallurgy.ponder.tag.metalwork.description": "Компоненты для обработки металлов",
   "createmetallurgy.recipe.alloying": "Сплавление в литейной",
