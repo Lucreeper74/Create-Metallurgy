@@ -79,8 +79,18 @@ public abstract class CastingOutput {
      * Class for CastingOutput from an ItemStack
      */
     public static class StackOutput extends CastingOutput {
-        public static final MapCodec<StackOutput> CODEC = ItemStack.CODEC
-                .xmap(StackOutput::new, s -> s.stack).fieldOf("item");
+
+        private static final MapCodec<StackOutput> NESTED = ItemStack.CODEC
+                .xmap(StackOutput::new, s -> s.stack)
+                .fieldOf("item");
+
+        private static final MapCodec<StackOutput> FLAT = RecordCodecBuilder.mapCodec(i -> i.group(
+                BuiltInRegistries.ITEM.byNameCodec().fieldOf("item").forGetter(s -> s.stack.getItem()),
+                Codec.INT.optionalFieldOf("count", 1).forGetter(s -> s.stack.getCount())
+        ).apply(i, (item, count) -> new StackOutput(new ItemStack(item, count))));
+
+        public static final MapCodec<StackOutput> CODEC = Codec.mapEither(NESTED, FLAT)
+                .xmap(either -> either.map(o -> o, o -> o), Either::left);
 
         private final ItemStack stack;
 
