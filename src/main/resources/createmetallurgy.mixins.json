@@ -10,6 +10,7 @@
   "mixins": [
     "BlockMovementCheckMixin",
     "FoundryBasinCheckMixin",
+    "PackagerBlockEntityMixin",
     "chainconveyor.LadleChainConveyorBEMixin",
     "chainconveyor.LadleRendererChainConveyorMixin",
     "chainconveyor.LadleVisualChainConveyorMixin"
