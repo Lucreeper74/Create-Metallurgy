@@ -12,6 +12,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTank
 import com.simibubi.create.foundation.blockEntity.behaviour.inventory.CapManipulationBehaviourBase;
 import com.simibubi.create.foundation.blockEntity.behaviour.inventory.TankManipulationBehaviour;
 import fr.lucreeper74.createmetallurgy.config.CMConfig;
+import fr.lucreeper74.createmetallurgy.content.entities.ladle.LadleEntity;
 import fr.lucreeper74.createmetallurgy.content.entities.ladle.LadleItem;
 import fr.lucreeper74.createmetallurgy.content.fluids.particle.MetalDropParticleData;
 import fr.lucreeper74.createmetallurgy.registries.CMDamageTypes;
@@ -26,6 +27,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -35,6 +37,8 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 import java.util.List;
 
@@ -227,43 +231,34 @@ public class FaucetBlockEntity extends SmartBlockEntity {
     }
 
     private void spillOnEntities(FluidStack drained, FluidAction action) {
-        if (getLevel() == null)
+        if (getLevel() == null || drained.isEmpty())
             return;
 
-        List<Entity> entities = getLevel().getEntities(null, getFluidArea()); // Blacklist entities in the parameter
-
-        if (drained.isEmpty())
-            return;
+        List<Entity> entities = getLevel().getEntities(null, getFluidArea());
 
         for (Entity entity : entities) {
-//            if (entity instanceof LadleEntity ladleEntity) {
-//                ItemStack ladle = ladleEntity.getBox();
-//                IFluidHandlerItem fluidContainer = ladle.getCapability(Capabilities.FluidHandler.ITEM);
-//                if (fluidContainer == null)
-//                    continue;
-//
-//                if (fluidContainer.getFluidInTank(0).getAmount() < LADLE_CAPACITY) {
-//                    FluidTank targetTank = fluidContainer.get;
-//                    if (drained.isEmpty())
-//                        break;
-//
-//                    int filled = targetTank.fill(drained.copy(), action);
-//                    if (action.simulate() || filled <= 0)
-//                        continue;
-//
-//                    drained.shrink(filled);
-//                    LadleItem.setFluidContents(ladle, targetTank);
-//                }
-//            }
+            if (drained.isEmpty())
+                break;
 
-            if (action.execute()) {
-                if (CMFluids.isHotFluid(drained.getFluid())) {
-                    if (!entity.fireImmune()) {
-                        entity.setRemainingFireTicks(MOLTEN_FLUID_BURNING_TIME);
-                        if (entity.hurt(CMDamageTypes.moltenFluid(entity.level()), 4.0F))
-                            entity.playSound(SoundEvents.GENERIC_BURN, .4F, 3F);
+            if (entity instanceof LadleEntity ladleEntity) {
+                ItemStack ladle = ladleEntity.getBox();
+                IFluidHandlerItem fluidContainer = ladle.getCapability(Capabilities.FluidHandler.ITEM);
+
+                if (fluidContainer != null) {
+                    // fill() already respects capacity and fluid type, so no manual capacity check is needed
+                    int filled = fluidContainer.fill(drained.copy(), action);
+                    if (filled > 0 && action.execute()) {
+                        drained.shrink(filled);
+                        ladleEntity.setBox(ladle); // only if LadleEntity needs this to sync, see notes
                     }
                 }
+                continue; // never burn or damage the ladle entity itself
+            }
+
+            if (action.execute() && CMFluids.isHotFluid(drained.getFluid()) && !entity.fireImmune()) {
+                entity.setRemainingFireTicks(MOLTEN_FLUID_BURNING_TIME);
+                if (entity.hurt(CMDamageTypes.moltenFluid(entity.level()), 4.0F))
+                    entity.playSound(SoundEvents.GENERIC_BURN, .4F, 3F);
             }
         }
     }
