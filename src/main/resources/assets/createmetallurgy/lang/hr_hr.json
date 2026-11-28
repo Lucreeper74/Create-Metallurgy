@@ -159,7 +159,6 @@
   "createmetallurgy.ponder.light_bulbs.text_1": "Žarulje su alternativni izvor svjetlosti za edstone Lampu",
   "createmetallurgy.ponder.light_bulbs.text_2": "Oni emitiraju svjetlost proporcionalno snazi redstone signala koji prime",
   "createmetallurgy.ponder.light_bulbs.text_3": "Žarulje su dostupne u svim bojama",
-  "createmetallurgy.ponder.light_bulbs.text_4": "Postavljanje predmeta u slot Adrese može povezati druge žarulje u mrežu",
   "createmetallurgy.ponder.tag.metalwork": "Obrada Metala",
   "createmetallurgy.ponder.tag.metalwork.description": "Komponente koje se koriste za obradu metala",
   "createmetallurgy.recipe.alloying": "Legiranje u Topilici",
