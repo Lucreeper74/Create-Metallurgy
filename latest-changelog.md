@@ -14,6 +14,7 @@
 - Fixed Ladle fluid rendering on belt
 - Fixed Light Bulb network update behavior #176 / #174
 - Fixed Ladle entity filling by faucet #117
+- Fixed Ladle being destroyed when inserted in packager #150
 
 ### Gameplay Changes
 - Adjusted faucet fluid stream width
