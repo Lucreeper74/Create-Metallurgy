@@ -61,14 +61,15 @@ public class NetworkAddressBehaviour extends BlockEntityBehaviour implements INe
         stack.setCount(1);
         boolean changed = !ItemStack.isSameItem(stack, address.getStack());
 
-        if (!changed) return;
+        if (!changed)
+            return;
 
-        getHandler().getNetOf(getWorld(), this).removeNode(this);
+        getHandler().removeFromNetwork(getWorld(), this);
 
         address = Address.of(stack);
         blockEntity.sendData();
 
-        getHandler().getNetOf(getWorld(), this).addNode(this);
+        getHandler().addToNetwork(getWorld(), this);
     }
 
     @Override
@@ -76,7 +77,7 @@ public class NetworkAddressBehaviour extends BlockEntityBehaviour implements INe
         super.unload();
         if (getWorld().isClientSide)
             return;
-        getHandler().getNetOf(getWorld(), this).removeNode(this);
+        getHandler().removeFromNetwork(getWorld(), this);
     }
 
 
@@ -89,7 +90,7 @@ public class NetworkAddressBehaviour extends BlockEntityBehaviour implements INe
         super.initialize();
         if (getWorld().isClientSide)
             return;
-        getHandler().getNetOf(getWorld(), this).addNode(this);
+        getHandler().addToNetwork(getWorld(), this);
     }
 
     public boolean testHit(Vec3 hit) {

@@ -14,6 +14,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
 
+import static fr.lucreeper74.createmetallurgy.content.blocks.light_bulb.LightBulbBlock.LEVEL;
+
 public class LightBulbBlockEntity extends SmartBlockEntity {
 
     private boolean receivedSignalChanged;
@@ -26,7 +28,7 @@ public class LightBulbBlockEntity extends SmartBlockEntity {
 
     public LightBulbBlockEntity(BlockEntityType<?> pType, BlockPos pPos, BlockState pBlockState) {
         super(pType, pPos, pBlockState);
-        transmittedSignal = pBlockState.getValue(LightBulbBlock.LEVEL);
+        transmittedSignal = pBlockState.getValue(LEVEL);
         colorProvider = ResetableLazy.of(() -> {
             BlockState blockState = getBlockState();
             if (blockState.getBlock() instanceof LightBulbBlock)
@@ -66,8 +68,10 @@ public class LightBulbBlockEntity extends SmartBlockEntity {
     public void transmit(int strength) {
         transmittedSignal = strength;
         glow.chase((double) strength / 15, .5f, LerpedFloat.Chaser.EXP);
-        if (addressBehaviour != null)
+        if (addressBehaviour != null && !addressBehaviour.getAddress().isEmpty())
             addressBehaviour.notifySignalChange();
+        else
+            level.setBlockAndUpdate(worldPosition, getBlockState().setValue(LEVEL, strength));
     }
 
     @Override
@@ -101,7 +105,7 @@ public class LightBulbBlockEntity extends SmartBlockEntity {
         super.tick();
 
         BlockState blockState = getBlockState();
-        int lightLevel = blockState.getValue(LightBulbBlock.LEVEL);
+        int lightLevel = blockState.getValue(LEVEL);
 
         if(level.isClientSide) {
             glow.tickChaser();
@@ -109,9 +113,9 @@ public class LightBulbBlockEntity extends SmartBlockEntity {
             return;
         }
 
-        if (receivedSignal != lightLevel) {
+        if (receivedSignal != lightLevel && !addressBehaviour.getAddress().isEmpty()) {
             receivedSignalChanged = true;
-            level.setBlockAndUpdate(worldPosition, blockState.setValue(LightBulbBlock.LEVEL, receivedSignal));
+            level.setBlockAndUpdate(worldPosition, blockState.setValue(LEVEL, receivedSignal));
         }
 
         if (receivedSignalChanged) {

@@ -24,6 +24,10 @@ public class NetworkHandler {
         private ItemStack stack;
         private Item item;
 
+        public boolean isEmpty() {
+            return stack.isEmpty();
+        }
+
         public static Address of(ItemStack stack) {
             if (stack.isEmpty())
                 return EMPTY;
@@ -49,8 +53,20 @@ public class NetworkHandler {
 
     public Network getNetOf(Level level, INetworkNode actor) {
         Address key = actor.getAddress();
-        if (!networkList.containsKey(key))
+        if (!networkList.containsKey(key) && !key.isEmpty())
             addNetwork(level, key);
         return networkList.get(actor.getAddress());
+    }
+
+    public void addToNetwork(Level level, INetworkNode actor) {
+        Network net = getNetOf(level, actor);
+        if (net != null)
+            net.addNode(actor);
+    }
+
+    public void removeFromNetwork(Level level, INetworkNode actor) {
+        Network net = getNetOf(level, actor);
+        if (net != null)
+            net.removeNode(actor);
     }
 }

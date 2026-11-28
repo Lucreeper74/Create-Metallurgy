@@ -103,7 +103,7 @@ public class LightBulbScenes {
         scene.overlay().showFilterSlotInput(whiteBulbVec, Direction.UP, 100);
         scene.overlay().showText(80)
                 .attachKeyFrame()
-                .text("Placing items in Address slot can connect others light bulbs in a Network")
+                .text("Placing items in Address slot can connect others light bulbs in a Network. Leaving it empty keep it independent")
                 .pointAt(whiteBulbVec)
                 .placeNearTarget();
         scene.idle(90);
