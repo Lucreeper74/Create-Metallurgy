@@ -159,7 +159,6 @@
   "createmetallurgy.ponder.light_bulbs.text_1": "Las bombillas son una fuente de luz alternativa a la lámpara de redstone",
   "createmetallurgy.ponder.light_bulbs.text_2": "Emite luz proporcionalmente a la intensidad de la señal de redstone recibida",
   "createmetallurgy.ponder.light_bulbs.text_3": "Las bombillas están disponibles en todos los colores",
-  "createmetallurgy.ponder.light_bulbs.text_4": "Colocar objetos en la ranura de dirección puede conectar otras bombillas en una red",
   "createmetallurgy.ponder.tag.metalwork": "Metalistería",
   "createmetallurgy.ponder.tag.metalwork.description": "Componentes utilizados para trabajar metales",
   "createmetallurgy.recipe.alloying": "Aleación en fundición",
