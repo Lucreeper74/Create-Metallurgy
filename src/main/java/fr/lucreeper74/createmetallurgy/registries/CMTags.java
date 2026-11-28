@@ -40,7 +40,7 @@ public class CMTags {
 
     public enum CMBlockTags {
 
-        COKE_STORAGE_BLOCKS(COMMON, "storage_blocks/coke_block"),
+        COKE_STORAGE_BLOCKS(COMMON, "storage_blocks/coal_coke"),
         LIGHT_BULB,
 
         ;

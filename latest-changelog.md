@@ -19,6 +19,7 @@
 - Faucet can no longer float in the air 
 - Adjusted Foundry ponder scene
 - Light Bulbs now independent when no frequency set
+- Fixed incorrect tag for Coal Coke Blocks #155
 
 ### Art Changes
 - Lower the Faucet model by one pixel to be centered
