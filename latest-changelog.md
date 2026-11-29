@@ -26,6 +26,7 @@
 ### Art Changes
 - Lower the Faucet model by one pixel to be centered
 - Faucet fluid texture is now flowing instead of still
+- Updated Foundry Mixer texture to the new copper palette
 
 ### API Changes
 
