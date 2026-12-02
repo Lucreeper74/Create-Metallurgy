@@ -1,7 +1,6 @@
 package fr.lucreeper74.createmetallurgy.content.entities.ladle;
 
 import com.simibubi.create.AllEntityTypes;
-import com.simibubi.create.content.fluids.FluidFX;
 import com.simibubi.create.content.logistics.box.PackageItem;
 import com.simibubi.create.content.logistics.box.PackageStyles;
 import com.simibubi.create.content.logistics.box.PackageStyles.PackageStyle;
@@ -10,13 +9,15 @@ import com.simibubi.create.foundation.utility.CreateLang;
 import fr.lucreeper74.createmetallurgy.CreateMetallurgy;
 import fr.lucreeper74.createmetallurgy.config.CMConfig;
 import fr.lucreeper74.createmetallurgy.registries.CMDataComponents;
-import net.createmod.catnip.math.VecHelper;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -26,8 +27,16 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BucketPickup;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -42,8 +51,6 @@ import org.jetbrains.annotations.NotNull;
 import java.lang.ref.WeakReference;
 import java.util.List;
 import java.util.function.Consumer;
-
-import static fr.lucreeper74.createmetallurgy.content.fluids.MoltenFluidType.MOLTEN_FLUID_BURNING_TIME;
 
 public class LadleItem extends PackageItem {
 
@@ -123,61 +130,116 @@ public class LadleItem extends PackageItem {
         }
     }
 
-    @Override
-    public InteractionResultHolder<ItemStack> open(Level worldIn, Player playerIn, InteractionHand handIn) {
-        ItemStack ladle = playerIn.getItemInHand(handIn);
+    public InteractionResultHolder<ItemStack> useAsBucket(Level world, Player player, InteractionHand hand) {
+
+        ItemStack ladle = player.getItemInHand(hand);
         IFluidHandlerItem fluidContainer = ladle.getCapability(Capabilities.FluidHandler.ITEM);
 
         if (fluidContainer == null)
             return InteractionResultHolder.pass(ladle);
 
-        if (!playerIn.fireImmune() && worldIn.getRandom().nextInt(10) == 0)
-            playerIn.setRemainingFireTicks(MOLTEN_FLUID_BURNING_TIME);
+        FluidStack contained = fluidContainer.drain(1000, IFluidHandler.FluidAction.SIMULATE);
 
-        FluidStack drained = fluidContainer.drain(1000, IFluidHandler.FluidAction.EXECUTE);
+        // Fill the ladle
+        if (contained.isEmpty() || (LadleItem.getLadleCapacity() - fluidContainer.getFluidInTank(0).getAmount() >= 1000)) {
+            BlockHitResult hit = getPlayerPOVHitResult(world, player, ClipContext.Fluid.SOURCE_ONLY);
+            if (hit.getType() == HitResult.Type.BLOCK) {
 
-        if (drained.getAmount() > 0) {
-            if (drained.getAmount() >= 1000) drained.getFluid().getBucket().use(worldIn, playerIn, handIn);
+                BlockPos pos = hit.getBlockPos();
+                BlockState state = world.getBlockState(pos);
+                if (state.getBlock() instanceof BucketPickup pickup) {
 
-            ParticleOptions fluidParticle = FluidFX.getFluidParticle(drained);
-            Vec3 position = playerIn.position();
-            if (worldIn.isClientSide()) {
-                for (int i = 0; i < 10; i++) {
-                    Vec3 motion = VecHelper.offsetRandomly(Vec3.ZERO, worldIn.getRandom(), .125f);
-                    Vec3 pos = position.add(0, .5f, 0).add(playerIn.getLookAngle().scale(.5)).add(motion.scale(4));
-                    worldIn.addParticle(fluidParticle, pos.x, pos.y, pos.z, motion.x, motion.y, motion.z);
+                    FluidState fluidState = world.getFluidState(pos);
+                    Fluid targetedFluid = fluidState.getType();
+                    if (!contained.isEmpty() && !contained.getFluid().isSame(targetedFluid))
+                        return InteractionResultHolder.pass(ladle);
+
+                    ItemStack collectedFluidAsBucket = pickup.pickupBlock(player, world, pos, state);
+
+                    if (!collectedFluidAsBucket.isEmpty()) {
+                        IFluidHandlerItem bucketHandler = FluidUtil.getFluidHandler(collectedFluidAsBucket).orElse(null);
+                        if (bucketHandler != null) {
+                            FluidStack collectedFluid = bucketHandler.drain(1000, IFluidHandler.FluidAction.SIMULATE);
+                            if (!collectedFluid.isEmpty())
+                                fluidContainer.fill(collectedFluid, IFluidHandler.FluidAction.EXECUTE);
+                        }
+
+                        player.awardStat(Stats.ITEM_USED.get(this));
+                        pickup.getPickupSound(state).ifPresent(sound ->
+                                player.playSound(sound, 1.0F, 1.0F));
+                        world.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
+                        return InteractionResultHolder.sidedSuccess(ladle, world.isClientSide());
+                    }
                 }
             }
-            //LadleItem.setFluidContents(ladle, fluidContainer); // Update content in hand ladle item
         }
 
-        return new InteractionResultHolder<>(InteractionResult.SUCCESS, ladle);
+        // Empty the ladle
+        BlockHitResult hit = getPlayerPOVHitResult(world, player, ClipContext.Fluid.NONE);
+        if (hit.getType() != HitResult.Type.BLOCK)
+            return InteractionResultHolder.pass(ladle);
+
+        BlockPos placePos = hit.getBlockPos().relative(hit.getDirection());
+        if (!world.isClientSide()) {
+            FluidStack drained = fluidContainer.drain(1000, IFluidHandler.FluidAction.EXECUTE);
+
+            if (drained.getAmount() < 1000)
+                return InteractionResultHolder.fail(ladle);
+
+            Fluid fluid = drained.getFluid();
+            BlockState fluidState = fluid.defaultFluidState().createLegacyBlock();
+
+            if (!world.getBlockState(placePos).canBeReplaced())
+                return InteractionResultHolder.fail(ladle);
+
+            world.setBlock(placePos, fluidState, 3); // place the fluid in world if possible
+
+            player.awardStat(Stats.ITEM_USED.get(this));
+            SoundEvent soundevent = drained.getFluidType().getSound(player, world, placePos, net.neoforged.neoforge.common.SoundActions.BUCKET_EMPTY);
+            if (soundevent == null)
+                soundevent = drained.is(FluidTags.LAVA) ? SoundEvents.BUCKET_EMPTY_LAVA : SoundEvents.BUCKET_EMPTY;
+            world.playSound(null, placePos, soundevent, SoundSource.BLOCKS, 1.0F, 1.0F);
+            world.gameEvent(player, GameEvent.FLUID_PLACE, placePos);
+        }
+
+        return InteractionResultHolder.sidedSuccess(ladle, world.isClientSide()
+        );
     }
 
     @Override
     public InteractionResult useOn(UseOnContext context) {
         if (context.getPlayer().isShiftKeyDown()) {
-            return open(context.getLevel(), context.getPlayer(), context.getHand()).getResult();
+            return useAsBucket(context.getLevel(), context.getPlayer(), context.getHand()).getResult();
+        } else {
+            Vec3 point = context.getClickLocation();
+            float h = style.height() / 16f;
+            float r = style.width() / 2f / 16f;
+
+            if (context.getClickedFace() == Direction.DOWN) point = point.subtract(0, h + .25f, 0);
+            else if (context.getClickedFace().getAxis().isHorizontal())
+                point = point.add(Vec3.atLowerCornerOf(context.getClickedFace().getNormal()).scale(r));
+
+            AABB scanBB = new AABB(point, point).inflate(r, 0, r).expandTowards(0, h, 0);
+            Level world = context.getLevel();
+            if (!world.getEntities(AllEntityTypes.PACKAGE.get(), scanBB, e -> true).isEmpty())
+                return super.useOn(context);
+
+            LadleEntity ladleEntity = new LadleEntity(world, point.x, point.y, point.z);
+            ItemStack itemInHand = context.getItemInHand();
+            ladleEntity.setBox(itemInHand.copy());
+            world.addFreshEntity(ladleEntity);
+            itemInHand.shrink(1);
         }
-
-        Vec3 point = context.getClickLocation();
-        float h = style.height() / 16f;
-        float r = style.width() / 2f / 16f;
-
-        if (context.getClickedFace() == Direction.DOWN) point = point.subtract(0, h + .25f, 0);
-        else if (context.getClickedFace().getAxis().isHorizontal())
-            point = point.add(Vec3.atLowerCornerOf(context.getClickedFace().getNormal()).scale(r));
-
-        AABB scanBB = new AABB(point, point).inflate(r, 0, r).expandTowards(0, h, 0);
-        Level world = context.getLevel();
-        if (!world.getEntities(AllEntityTypes.PACKAGE.get(), scanBB, e -> true).isEmpty()) return super.useOn(context);
-
-        LadleEntity ladleEntity = new LadleEntity(world, point.x, point.y, point.z);
-        ItemStack itemInHand = context.getItemInHand();
-        ladleEntity.setBox(itemInHand.copy());
-        world.addFreshEntity(ladleEntity);
-        itemInHand.shrink(1);
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand) {
+        if (player.isShiftKeyDown())
+            return useAsBucket(world, player, hand);
+        ItemStack itemstack = player.getItemInHand(hand);
+        player.startUsingItem(hand);
+        return InteractionResultHolder.success(itemstack);
     }
 
     @Override
