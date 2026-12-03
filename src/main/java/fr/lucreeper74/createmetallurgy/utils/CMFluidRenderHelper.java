@@ -8,6 +8,7 @@ import net.createmod.catnip.data.Iterate;
 import net.createmod.catnip.render.FluidRenderHelper;
 import net.createmod.catnip.render.PonderRenderTypes;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -191,5 +192,22 @@ public class CMFluidRenderHelper {
                         fluidTexture, 1f);
         }
         ms.popPose();
+    }
+
+    // Render fluid in GUI
+    public static void renderFluid(GuiGraphics graphics, FluidStack fluid, int x, int y, int size) {
+        IClientFluidTypeExtensions ext = IClientFluidTypeExtensions.of(fluid.getFluid());
+        TextureAtlasSprite sprite = Minecraft.getInstance()
+                .getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(ext.getStillTexture(fluid));
+        int tint = ext.getTintColor(fluid);
+
+        float a = (tint >> 24 & 0xFF) / 255f;
+        float r = (tint >> 16 & 0xFF) / 255f;
+        float g = (tint >> 8 & 0xFF) / 255f;
+        float b = (tint & 0xFF) / 255f;
+        if (a == 0)
+            a = 1;
+
+        graphics.blit(x, y, 0, size, size, sprite, r, g, b, a);
     }
 }
