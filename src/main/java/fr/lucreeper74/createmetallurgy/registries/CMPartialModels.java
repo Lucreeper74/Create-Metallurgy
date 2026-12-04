@@ -28,6 +28,8 @@ public class CMPartialModels {
 
             LABELLING_STATION_TRAY_REGULAR = block("labeling_station/tray"),
 
+            METALLURGIST_HAT = entity("metallurgist_hat"),
+
 
     // JEI Gui models
 
@@ -54,6 +56,11 @@ public class CMPartialModels {
     private static PartialModel block(String path) {
         return PartialModel.of(CreateMetallurgy.asResource("block/" + path));
     }
+
+    private static PartialModel entity(String path) {
+        return PartialModel.of(CreateMetallurgy.asResource("entity/" + path));
+    }
+
     private static PartialModel jei(String path) {
         return PartialModel.of(CreateMetallurgy.asResource("jei/" + path));
     }
