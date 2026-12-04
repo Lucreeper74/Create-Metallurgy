@@ -48,6 +48,17 @@ public class CMDataComponents {
             builder -> builder.persistent(ExtraCodecs.NON_NEGATIVE_INT).networkSynchronized(ByteBufCodecs.INT)
     );
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SimpleFluidContent>> FLUID_TOKEN_CONTENT =
+            DATA_COMPONENTS.register("fluid_token_content", () ->
+                    DataComponentType.<SimpleFluidContent>builder()
+                            .persistent(SimpleFluidContent.CODEC)
+                            .networkSynchronized(SimpleFluidContent.STREAM_CODEC)
+                            .build());
+
+    public static final DataComponentType<Boolean> EMITTED_FROM_FLUIDLINK = register(
+            "emitted_from_fluidlink", builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL)
+    );
+
     private static <T> DataComponentType<T> register(String name, UnaryOperator<DataComponentType.Builder<T>> builder) {
         DataComponentType<T> type = builder.apply(DataComponentType.builder()).build();
         DATA_COMPONENTS.register(name, () -> type);

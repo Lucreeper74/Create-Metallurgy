@@ -71,7 +71,8 @@ public class CMCreativeTabs {
 
         List<ItemProviderEntry<?, ?>> simpleExclusions = List.of(
                 CMItems.INCOMPLETE_INDUSTRIAL_CRUCIBLE,
-                CMItems.INCOMPLETE_LADLE_FRAME
+                CMItems.INCOMPLETE_LADLE_FRAME,
+                CMItems.FLUID_TOKEN
         );
 
         // TODO: remove that if handled at registration

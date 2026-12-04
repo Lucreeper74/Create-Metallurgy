@@ -13,6 +13,7 @@ import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 import fr.lucreeper74.createmetallurgy.content.entities.ladle.LadleItem;
 import fr.lucreeper74.createmetallurgy.content.entities.ladle.LadleStyles;
 import fr.lucreeper74.createmetallurgy.content.items.AttachmentItem.GaugeAttachmentItem;
+import fr.lucreeper74.createmetallurgy.content.items.FluidTokenItem;
 import fr.lucreeper74.createmetallurgy.content.items.ladle_filter.LadleFilterItem;
 import fr.lucreeper74.createmetallurgy.data.recipes.CMMetals;
 import net.minecraft.core.registries.Registries;
@@ -95,6 +96,11 @@ public class CMItems {
             SANDPAPER_BELT = REGISTRATE.item("sandpaper_belt", Item::new).register(),
             REFRACTORY_MORTAR_BALL = REGISTRATE.item("refractory_mortar_ball", Item::new).register();
 
+    public static final ItemEntry<FluidTokenItem> FLUID_TOKEN = REGISTRATE.item("fluid_token", FluidTokenItem::new)
+            .model((ctx, prov) -> {})
+            .tag(SEND_TO_FLUID_NETWORK.tag)
+            .register();
+
     public static final ItemEntry<SequencedAssemblyItem>
             INCOMPLETE_INDUSTRIAL_CRUCIBLE = sequencedIngredient("incomplete_industrial_crucible", UPRIGHT_ON_BELT.tag),
             INCOMPLETE_LADLE_FRAME = sequencedIngredient("incomplete_ladle_frame", UPRIGHT_ON_BELT.tag);
@@ -105,7 +111,7 @@ public class CMItems {
         for (PackageStyle style : LadleStyles.LADLES_STYLES) {
             ItemBuilder<LadleItem, CreateRegistrate> ladleItem = REGISTRATE.item(LadleStyles.getItemId(style).getPath(), p -> new LadleItem(p, style))
                     .properties(p -> p.stacksTo(1))
-                    .tag(PACKAGES.tag, LADLE.tag, NOT_UPRIGHT_ON_BELT.tag)
+                    .tag(PACKAGES.tag, LADLE.tag, NOT_UPRIGHT_ON_BELT.tag, SEND_TO_FLUID_NETWORK.tag)
                     .model((c, p) -> {
                         if (style.rare())
                             p.withExistingParent(c.getName(), p.modLoc("item/ladle/custom"))
