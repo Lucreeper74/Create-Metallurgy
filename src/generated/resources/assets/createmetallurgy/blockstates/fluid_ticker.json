@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "createmetallurgy:block/fluid_ticker/block",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "createmetallurgy:block/fluid_ticker/block"
+    },
+    "facing=south": {
+      "model": "createmetallurgy:block/fluid_ticker/block",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "createmetallurgy:block/fluid_ticker/block",
+      "y": 270
+    }
+  }
+}

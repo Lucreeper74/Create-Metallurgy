@@ -1,15 +1,20 @@
 package fr.lucreeper74.createmetallurgy.registries;
 
 import com.simibubi.create.content.processing.basin.BasinRenderer;
+import com.simibubi.create.content.redstone.displayLink.LinkBulbRenderer;
 import com.tterrag.registrate.util.entry.BlockEntityEntry;
 import fr.lucreeper74.createmetallurgy.content.blocks.belt_grinder.BeltGrinderBlockEntity;
 import fr.lucreeper74.createmetallurgy.content.blocks.belt_grinder.BeltGrinderRenderer;
 import fr.lucreeper74.createmetallurgy.content.blocks.belt_grinder.BeltGrinderVisual;
+import fr.lucreeper74.createmetallurgy.content.blocks.blaze_metallurgist.BlazeMetallurgistBlockEntity;
+import fr.lucreeper74.createmetallurgy.content.blocks.blaze_metallurgist.BlazeMetallurgistRenderer;
 import fr.lucreeper74.createmetallurgy.content.blocks.casting.CastingBlockRenderer;
 import fr.lucreeper74.createmetallurgy.content.blocks.casting.basin.CastingBasinBlockEntity;
 import fr.lucreeper74.createmetallurgy.content.blocks.casting.table.CastingTableBlockEntity;
 import fr.lucreeper74.createmetallurgy.content.blocks.faucet.FaucetBlockEntity;
 import fr.lucreeper74.createmetallurgy.content.blocks.faucet.FaucetRenderer;
+import fr.lucreeper74.createmetallurgy.content.blocks.fluid_link.FluidLinkBlockEntity;
+import fr.lucreeper74.createmetallurgy.content.blocks.fluid_ticker.FluidTickerBlockEntity;
 import fr.lucreeper74.createmetallurgy.content.blocks.foundry_basin.FoundryBasinBlockEntity;
 import fr.lucreeper74.createmetallurgy.content.blocks.foundry_lid.FoundryLidBlockEntity;
 import fr.lucreeper74.createmetallurgy.content.blocks.foundry_mixer.FoundryMixerBlockEntity;
@@ -91,9 +96,25 @@ public class CMBlockEntityTypes {
 
     public static final BlockEntityEntry<LabelingStationBlockEntity> LABELLING_STATION = REGISTRATE
             .blockEntity("labelling_station", LabelingStationBlockEntity::new)
-            //.visual(() -> LabelingDepotVisual::new, true)
             .validBlocks(CMBlocks.LABELING_STATION_BLOCK)
             .renderer(() -> LabelingStationRenderer::new)
+            .register();
+
+    public static final BlockEntityEntry<FluidLinkBlockEntity> FLUID_LINK = REGISTRATE
+            .blockEntity("fluid_link", FluidLinkBlockEntity::new)
+            .validBlocks(CMBlocks.FLUID_LINK)
+            .renderer(() -> LinkBulbRenderer::new)
+            .register();
+
+    public static final BlockEntityEntry<FluidTickerBlockEntity> FLUID_TICKER = REGISTRATE
+            .blockEntity("fluid_ticker", FluidTickerBlockEntity::new)
+            .validBlocks(CMBlocks.FLUID_TICKER)
+            .register();
+
+    public static final BlockEntityEntry<BlazeMetallurgistBlockEntity> BLAZE_METALLURGIST = REGISTRATE
+            .blockEntity("blaze_metallurgist", BlazeMetallurgistBlockEntity::new)
+            .validBlocks(CMBlocks.BLAZE_METALLURGIST)
+            .renderer(() -> BlazeMetallurgistRenderer::new)
             .register();
 
 //    public static final BlockEntityEntry<FoundryGaugeBlockEntity> FACTORY_GAUGE = REGISTRATE

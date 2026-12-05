@@ -2,9 +2,13 @@ package fr.lucreeper74.createmetallurgy.registries;
 
 import com.simibubi.create.AllItems;
 import com.simibubi.create.AllTags;
+import com.simibubi.create.api.behaviour.interaction.ConductorBlockInteractionBehavior;
 import com.simibubi.create.api.stress.BlockStressValues;
+import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBlockItem;
 import com.simibubi.create.content.processing.basin.BasinGenerator;
 import com.simibubi.create.content.processing.basin.BasinMovementBehaviour;
+import com.simibubi.create.content.processing.burner.BlazeBurnerBlockItem;
+import com.simibubi.create.content.processing.burner.BlazeBurnerMovementBehaviour;
 import com.simibubi.create.foundation.block.DyedBlockList;
 import com.simibubi.create.foundation.data.AssetLookup;
 import com.simibubi.create.foundation.data.CreateRegistrate;
@@ -20,11 +24,15 @@ import com.tterrag.registrate.util.nullness.NonNullFunction;
 import fr.lucreeper74.createmetallurgy.CreateMetallurgy;
 import fr.lucreeper74.createmetallurgy.content.blocks.belt_grinder.BeltGrinderBlock;
 import fr.lucreeper74.createmetallurgy.content.blocks.belt_grinder.BeltGrinderGenerator;
+import fr.lucreeper74.createmetallurgy.content.blocks.blaze_metallurgist.BlazeMetallurgistBlock;
 import fr.lucreeper74.createmetallurgy.content.blocks.casting.CastingBlockMovementBehavior;
 import fr.lucreeper74.createmetallurgy.content.blocks.casting.basin.CastingBasinBlock;
 import fr.lucreeper74.createmetallurgy.content.blocks.casting.table.CastingTableBlock;
 import fr.lucreeper74.createmetallurgy.content.blocks.faucet.FaucetBlock;
 import fr.lucreeper74.createmetallurgy.content.blocks.faucet.FaucetGenerator;
+import fr.lucreeper74.createmetallurgy.content.blocks.fluid_link.FluidLinkBlock;
+import fr.lucreeper74.createmetallurgy.content.blocks.fluid_link.FluidLinkGenerator;
+import fr.lucreeper74.createmetallurgy.content.blocks.fluid_ticker.FluidTickerBlock;
 import fr.lucreeper74.createmetallurgy.content.blocks.foundry_basin.FoundryBasinBlock;
 import fr.lucreeper74.createmetallurgy.content.blocks.foundry_lid.FoundryLidBlock;
 import fr.lucreeper74.createmetallurgy.content.blocks.foundry_lid.FoundryLidGenerator;
@@ -49,6 +57,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -62,11 +71,13 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
+import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.common.Tags;
 
 import java.util.Map;
 
 import static com.simibubi.create.api.behaviour.display.DisplaySource.displaySource;
+import static com.simibubi.create.api.behaviour.interaction.MovingInteractionBehaviour.interactionBehaviour;
 import static com.simibubi.create.api.behaviour.movement.MovementBehaviour.movementBehaviour;
 import static com.simibubi.create.foundation.data.ModelGen.customItemModel;
 import static com.simibubi.create.foundation.data.TagGen.*;
@@ -279,6 +290,46 @@ public class CMBlocks {
             .item()
             .transform(customItemModel("mechanical_belt_grinder", "item"))
             .register();
+
+    public static final BlockEntry<FluidLinkBlock> FLUID_LINK =
+            REGISTRATE.block("fluid_link", FluidLinkBlock::new)
+                    .initialProperties(SharedProperties::softMetal)
+                    .properties(p -> p.mapColor(MapColor.TERRACOTTA_BLUE)
+                            .sound(SoundType.NETHERITE_BLOCK))
+                    .transform(pickaxeOnly())
+                    .blockstate(new FluidLinkGenerator()::generate)
+                    .item(LogisticallyLinkedBlockItem::new)
+                    .transform(customItemModel("_", "block_vertical"))
+                    .register();
+
+    public static final BlockEntry<FluidTickerBlock> FLUID_TICKER =
+            REGISTRATE.block("fluid_ticker", FluidTickerBlock::new)
+                    .initialProperties(SharedProperties::softMetal)
+                    .properties(p -> p.sound(SoundType.GLASS))
+                    .transform(axeOrPickaxe())
+                    .addLayer(() -> RenderType::cutoutMipped)
+                    .blockstate((c, p) -> p.horizontalBlock(c.get(), AssetLookup.partialBaseModel(c, p)))
+                    .item(LogisticallyLinkedBlockItem::new)
+                    .transform(customItemModel("_", "block"))
+                    .register();
+
+    public static final BlockEntry<BlazeMetallurgistBlock> BLAZE_METALLURGIST =
+            REGISTRATE.block("blaze_metallurgist", BlazeMetallurgistBlock::new)
+                    .initialProperties(SharedProperties::softMetal)
+                    .properties(p -> p.mapColor(MapColor.COLOR_GRAY)
+                            .lightLevel(BlazeMetallurgistBlock::getLight))
+                    .transform(pickaxeOnly())
+                    .addLayer(() -> RenderType::cutoutMipped)
+                    .blockstate((c, p) -> p.simpleBlock(c.getEntry(),
+                            new ModelFile.UncheckedModelFile(ResourceLocation.fromNamespaceAndPath("create", "block/blaze_burner/block"))))
+                    .onRegister(movementBehaviour(new BlazeBurnerMovementBehaviour()))
+                    .onRegister(interactionBehaviour(new ConductorBlockInteractionBehavior.BlazeBurner()))
+                    .item(BlazeBurnerBlockItem::withBlaze)
+                    .model((c, p) -> p.getBuilder(c.getName())
+                            .parent(new ModelFile.UncheckedModelFile(
+                                    ResourceLocation.fromNamespaceAndPath("create", "block/blaze_burner/block_with_blaze"))))
+                    .build()
+                    .register();
 
     public static final DyedBlockList<LightBulbBlock> LIGHT_BULBS = new DyedBlockList<>(color -> {
         String colorName = color.getSerializedName();
