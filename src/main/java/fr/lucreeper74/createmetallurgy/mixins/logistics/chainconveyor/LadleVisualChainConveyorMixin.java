@@ -1,4 +1,4 @@
-package fr.lucreeper74.createmetallurgy.mixins.chainconveyor;
+package fr.lucreeper74.createmetallurgy.mixins.logistics.chainconveyor;
 
 import com.llamalad7.mixinextras.expression.Definition;
 import com.llamalad7.mixinextras.expression.Expression;

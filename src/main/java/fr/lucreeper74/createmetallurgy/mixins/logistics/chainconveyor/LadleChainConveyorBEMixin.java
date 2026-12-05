@@ -1,4 +1,4 @@
-package fr.lucreeper74.createmetallurgy.mixins.chainconveyor;
+package fr.lucreeper74.createmetallurgy.mixins.logistics.chainconveyor;
 
 import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorBlockEntity;
 import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorPackage;
