@@ -11,9 +11,10 @@
     "BlockMovementCheckMixin",
     "FoundryBasinCheckMixin",
     "PackagerBlockEntityMixin",
-    "chainconveyor.LadleChainConveyorBEMixin",
-    "chainconveyor.LadleRendererChainConveyorMixin",
-    "chainconveyor.LadleVisualChainConveyorMixin"
+    "logistics.StockCheckingBlockEntityMixin",
+    "logistics.chainconveyor.LadleChainConveyorBEMixin",
+    "logistics.chainconveyor.LadleRendererChainConveyorMixin",
+    "logistics.chainconveyor.LadleVisualChainConveyorMixin"
   ],
   "injectors": {
     "defaultRequire": 1
