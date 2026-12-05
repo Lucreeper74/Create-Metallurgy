@@ -76,6 +76,9 @@ public class CMTags {
         COAL_COKE(COMMON),
         SLAG,
 
+        // SPECIALS
+        SEND_TO_FLUID_NETWORK,
+
         ;
 
         public final TagKey<Item> tag;
