@@ -15,7 +15,7 @@ public class CMServerConfig extends ConfigBase {
 
     public final ConfigGroup faucet = group(0, "faucet", Comments.faucet);
     public final ConfigInt faucetMaxHeight = i(5, 1, "faucetMaxHeight", Comments.block, Comments.faucetMaxHeight);
-    public final ConfigInt faucetFlowRate = i(10, 1, "faucetFlowRate",  Comments.mB, Comments.faucetFlowRate);
+    public final ConfigInt faucetFlowRate = i(50, 1, "faucetFlowRate",  Comments.mB, Comments.faucetFlowRate);
 
     public final ConfigGroup tundish = group(0, "tundish", Comments.tundish);
     public final ConfigInt tundishMaxLength = i(6, 1, "tundishMaxLength", Comments.block, Comments.tundishMaxLength);
