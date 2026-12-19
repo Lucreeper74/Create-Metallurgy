@@ -11,7 +11,6 @@ import net.createmod.catnip.lang.LangBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -66,17 +65,17 @@ public class LadleFilterItem extends FilterItem {
 
         int filledAmount = filter.getOrDefault(CMDataComponents.LADLE_FILTER_FLUID_AMOUNT, -1);
         int comparator = filter.getOrDefault(CMDataComponents.LADLE_FILTER_COMPARATOR, 0);
-        MutableComponent amountLang = fluidLang
-                .space()
-                .add(LadleFilterScreen.COMPARATORS_LANG_LIST.get(comparator))
-                .space()
-                .add(CMLang.text(String.valueOf(filledAmount)))
-                .add(CreateLang.translateDirect("generic.unit.millibuckets"))
-                .component();
 
         if (filledAmount >= 0)
-            list.add((filledAmount == 0 && comparator != 1 && comparator != 2 ? CMLang.translateDirect("gui.ladle_filter.empty_fluid") : amountLang)
-                    .withStyle(ChatFormatting.WHITE));
+            fluidLang
+                    .space()
+                    .add(LadleFilterScreen.COMPARATORS_LANG_LIST.get(comparator))
+                    .space()
+                    .add(CMLang.text(String.valueOf(filledAmount)))
+                    .add(CreateLang.translateDirect("generic.unit.millibuckets"));
+
+        list.add(filledAmount == 0 && comparator != 1 && comparator != 2 ? CMLang.translateDirect("gui.ladle_filter.empty_fluid") : fluidLang.component()
+                .withStyle(ChatFormatting.WHITE));
 
         return list;
     }
