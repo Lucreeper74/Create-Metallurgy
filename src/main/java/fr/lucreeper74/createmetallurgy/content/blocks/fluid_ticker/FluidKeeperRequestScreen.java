@@ -1157,7 +1157,7 @@ public class FluidKeeperRequestScreen extends AbstractSimiContainerScreen<FluidK
                 .get(hoveredSlot.getSecond());
 
         ItemStack itemStack = entry.stack;
-        int transfer = hasShiftDown() ? itemStack.getMaxStackSize() : hasControlDown() ? 10 : 1;
+        int transfer = hasShiftDown() ? 1000 : hasControlDown() ? 10 : 1;
 
         BigItemStack existingOrder = getOrderForItem(entry.stack);
         if (existingOrder == null) {
