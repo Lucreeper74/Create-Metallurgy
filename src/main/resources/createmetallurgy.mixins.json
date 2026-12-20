@@ -11,6 +11,7 @@
     "BlockMovementCheckMixin",
     "FoundryBasinCheckMixin",
     "PackagerBlockEntityMixin",
+    "logistics.LogisticsManagerIntercept",
     "logistics.StockCheckingBlockEntityMixin",
     "logistics.chainconveyor.LadleChainConveyorBEMixin",
     "logistics.chainconveyor.LadleRendererChainConveyorMixin",

@@ -2,6 +2,7 @@ package fr.lucreeper74.createmetallurgy.registries;
 
 import com.mojang.serialization.Codec;
 import fr.lucreeper74.createmetallurgy.CreateMetallurgy;
+import fr.lucreeper74.createmetallurgy.content.entities.ladle.LadleItem;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -31,6 +32,11 @@ public class CMDataComponents {
     public static final DataComponentType<List<String>> LADLE_REMAIN_ADDRESSES = register(
             "ladle_remain_address",
             builder -> builder.persistent(Codec.STRING.listOf()).networkSynchronized(ByteBufCodecs.collection(ArrayList::new, ByteBufCodecs.STRING_UTF8))
+    );
+
+    public static final DataComponentType<LadleItem.LadleFillData> LADLE_ORDER_DATA = register(
+            "ladle_data",
+            builder -> builder.persistent(LadleItem.LadleFillData.CODEC).networkSynchronized(LadleItem.LadleFillData.STREAM_CODEC)
     );
 
     public static final DataComponentType<Fluid> LADLE_FILTER_FLUID = register(

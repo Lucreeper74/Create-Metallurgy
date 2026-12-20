@@ -3,8 +3,9 @@
 ### Additions
 - Added Tundish
 - Added Molten Metal Drop/Spark particles
-- Added Config with a few entries already
+- Added Config with a few entries already  TODO: ADD WORLDGEN DISABLE OPTION
 - Added recipe filtering slot on casting blocks
+- TODO: ADD STEEL AND OBDURIUM NUGGET
 
 ### Bug Fixes
 - Fixed division by 0 when using Goggle on Foundry #159
@@ -15,6 +16,7 @@
 - Fixed Light Bulb network update behavior #176 / #174
 - Fixed Ladle entity filling by faucet #117
 - Fixed Ladle being destroyed when inserted in packager #150
+- Fixed Ladle Filter tooltip when comparator disabled
 
 ### Gameplay Changes
 - Adjusted faucet fluid stream width
@@ -23,6 +25,7 @@
 - Light Bulbs now independent when no frequency set
 - Fixed incorrect tag for Coal Coke Blocks #155
 - Added a real bucket behavior to ladles #118
+- Adjusted default Faucet flowrate
 
 ### Art Changes
 - Lower the Faucet model by one pixel to be centered

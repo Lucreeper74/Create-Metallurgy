@@ -16,6 +16,7 @@ import fr.lucreeper74.createmetallurgy.content.entities.ladle.LadleEntity;
 import fr.lucreeper74.createmetallurgy.content.entities.ladle.LadleItem;
 import fr.lucreeper74.createmetallurgy.content.fluids.particle.MetalDropParticleData;
 import fr.lucreeper74.createmetallurgy.registries.CMDamageTypes;
+import fr.lucreeper74.createmetallurgy.registries.CMDataComponents;
 import fr.lucreeper74.createmetallurgy.registries.CMFluids;
 import net.createmod.catnip.data.Iterate;
 import net.createmod.catnip.math.VecHelper;
@@ -38,7 +39,6 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 import java.util.List;
 
@@ -123,16 +123,38 @@ public class FaucetBlockEntity extends SmartBlockEntity {
         if (requiredAmountForItem > fluid.getAmount())
             return HOLD;
 
-        FluidStack drained = fluidTank.drain(CMConfig.server().faucetFlowRate.get() * 5, FluidAction.EXECUTE);
+        // Process finished
+        int drainAmount = Math.min(requiredAmountForItem, CMConfig.server().faucetFlowRate.get());
+        FluidStack drained = fluidTank.drain(drainAmount, FluidAction.SIMULATE);
         BlockState state = getBlockState();
         if (!state.getValue(FaucetBlock.OPEN))
             FaucetBlock.toggleFaucet(getBlockState(), getLevel(), getBlockPos());
         updateRenderedFluid(drained.copy());
         updateFallDistance(2);
 
-        if (!drained.isEmpty())
-            transported.stack = GenericItemFilling.fillItem(level, drained.getAmount(), transported.stack, drained);
+        ItemStack out = FillingBySpout.fillItem(level, drainAmount, transported.stack, fluid);
+        // Consume reservation
+        if (out.getItem() instanceof LadleItem && out.has(CMDataComponents.LADLE_ORDER_DATA))
+            LadleItem.consumeReservation(out, drainAmount, level);
+
+        if (!out.isEmpty()) {
+            transported.clearFanProcessingData();
+            transported.stack = out;
+        }
         return HOLD;
+//
+//
+//        // todo: remove x5
+//        FluidStack drained = fluidTank.drain(drainAmount, FluidAction.EXECUTE);
+//        BlockState state = getBlockState();
+//        if (!state.getValue(FaucetBlock.OPEN))
+//            FaucetBlock.toggleFaucet(getBlockState(), getLevel(), getBlockPos());
+//        updateRenderedFluid(drained.copy());
+//        updateFallDistance(2);
+//
+//        if (!drained.isEmpty() && GenericItemFilling.canItemBeFilled(level, transported.stack))
+//            transported.stack = GenericItemFilling.fillItem(level, drained.getAmount(), transported.stack, drained);
+//        return HOLD;
     }
 
     @Override
