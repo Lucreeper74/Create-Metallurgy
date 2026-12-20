@@ -1,5 +1,8 @@
 package fr.lucreeper74.createmetallurgy.content.entities.ladle;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.AllEntityTypes;
 import com.simibubi.create.content.logistics.box.PackageItem;
 import com.simibubi.create.content.logistics.box.PackageStyles;
@@ -8,11 +11,15 @@ import com.simibubi.create.foundation.item.render.SimpleCustomRenderer;
 import com.simibubi.create.foundation.utility.CreateLang;
 import fr.lucreeper74.createmetallurgy.CreateMetallurgy;
 import fr.lucreeper74.createmetallurgy.config.CMConfig;
+import fr.lucreeper74.createmetallurgy.content.blocks.fluid_link.FluidLinkBlockEntity;
 import fr.lucreeper74.createmetallurgy.registries.CMDataComponents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -49,6 +56,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 import org.jetbrains.annotations.NotNull;
 
 import java.lang.ref.WeakReference;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -69,7 +77,7 @@ public class LadleItem extends PackageItem {
         }
     }
 
-    public static int getLadleCapacity() {
+    public static int getMaxCapacity() {
         return CMConfig.server().ladleCapacity.get();
     }
 
@@ -87,16 +95,54 @@ public class LadleItem extends PackageItem {
 
     public static void addRemainAddrs(ItemStack ladle, List<String> remainAddrs) {
         List<String> addresses = remainAddrs.subList(0, Math.min(remainAddrs.size(), getMaxAddrCount()));
+        if (!addresses.isEmpty())
+            ladle.set(CMDataComponents.LADLE_REMAIN_ADDRESSES, addresses);
+        else
+            ladle.remove(CMDataComponents.LADLE_REMAIN_ADDRESSES);
+    }
 
-        if (!addresses.isEmpty()) ladle.set(CMDataComponents.LADLE_REMAIN_ADDRESSES, addresses);
+    public static void consumeReservation(ItemStack ladle, int amount, Level level) {
+        LadleFillData data = ladle.get(CMDataComponents.LADLE_ORDER_DATA);
+        if (data != null && level.getBlockEntity(data.sourceLink()) instanceof FluidLinkBlockEntity link) {
+                link.consumeReservation(data.fluid(), amount);
+        }
     }
 
     public static void setNextAddrs(ItemStack ladle) {
-        List<String> remainAddrs = ladle.get(CMDataComponents.LADLE_REMAIN_ADDRESSES);
-        if (remainAddrs != null && !remainAddrs.isEmpty()) {
+        if (!ladle.has(CMDataComponents.LADLE_REMAIN_ADDRESSES))
+            return;
+
+        List<String> remainAddrs = new ArrayList<>(ladle.get(CMDataComponents.LADLE_REMAIN_ADDRESSES));
+        if (!remainAddrs.isEmpty()) {
             addAddress(ladle, remainAddrs.removeFirst());
             addRemainAddrs(ladle, remainAddrs);
         }
+    }
+
+    public static void setFluidOrderData(ItemStack box, int requestId, FluidStack fluid, BlockPos sourceLink) {
+        box.set(CMDataComponents.LADLE_ORDER_DATA, new LadleFillData(requestId, fluid, sourceLink));
+    }
+
+    public static void clearFluidOrderData(ItemStack box) {
+        box.remove(CMDataComponents.LADLE_ORDER_DATA);
+        box.remove(AllDataComponents.PACKAGE_ORDER_DATA);
+        box.remove(AllDataComponents.PACKAGE_ORDER_CONTEXT);
+    }
+
+    public static void clearAllData(ItemStack box) {
+        box.remove(AllDataComponents.PACKAGE_ADDRESS);
+        box.remove(CMDataComponents.LADLE_REMAIN_ADDRESSES);
+        clearFluidOrderData(box);
+    }
+
+    public static int getCapacity(ItemStack ladle) {
+        LadleFillData data = ladle.get(CMDataComponents.LADLE_ORDER_DATA);
+        return data != null ? data.fluid().getAmount() : getMaxCapacity();
+    }
+
+    public static boolean acceptFluid(ItemStack ladle, FluidStack fluid) {
+        LadleFillData data = ladle.get(CMDataComponents.LADLE_ORDER_DATA);
+        return data != null ? data.fluid.getFluid().isSame(fluid.getFluid()) : true;
     }
 
     @Override
@@ -139,9 +185,10 @@ public class LadleItem extends PackageItem {
             return InteractionResultHolder.pass(ladle);
 
         FluidStack contained = fluidContainer.drain(1000, IFluidHandler.FluidAction.SIMULATE);
+        // todo: remove orderData on player use
 
         // Fill the ladle
-        if (contained.isEmpty() || (LadleItem.getLadleCapacity() - fluidContainer.getFluidInTank(0).getAmount() >= 1000)) {
+        if (contained.isEmpty() || (LadleItem.getCapacity(ladle) - fluidContainer.getFluidInTank(0).getAmount() >= 1000)) {
             BlockHitResult hit = getPlayerPOVHitResult(world, player, ClipContext.Fluid.SOURCE_ONLY);
             if (hit.getType() == HitResult.Type.BLOCK) {
 
@@ -282,5 +329,20 @@ public class LadleItem extends PackageItem {
     @OnlyIn(Dist.CLIENT)
     public void initializeClient(Consumer<IClientItemExtensions> consumer) {
         consumer.accept(SimpleCustomRenderer.create(this, new LadleItemRenderer()));
+    }
+
+    public record LadleFillData(int requestId, FluidStack fluid, BlockPos sourceLink) {
+        public static final Codec<LadleFillData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.INT.fieldOf("request_id").forGetter(LadleFillData::requestId),
+                FluidStack.CODEC.fieldOf("fluid").forGetter(LadleFillData::fluid),
+                BlockPos.CODEC.fieldOf("source_link").forGetter(LadleFillData::sourceLink)
+        ).apply(instance, LadleFillData::new));
+
+        public static final StreamCodec<RegistryFriendlyByteBuf, LadleFillData> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.INT, LadleFillData::requestId,
+                FluidStack.STREAM_CODEC, LadleFillData::fluid,
+                BlockPos.STREAM_CODEC, LadleFillData::sourceLink,
+                LadleFillData::new
+        );
     }
 }
