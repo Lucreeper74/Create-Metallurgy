@@ -38,7 +38,7 @@ public class LadleItemRenderer extends CustomRenderedItemModelRenderer {
         float totalHeight = maxHeight - minPuddleHeight;
         float tankWidth = .5f;
 
-        float level = (fluidLevel / LadleItem.getLadleCapacity()) * totalHeight;
+        float level = (fluidLevel / LadleItem.getMaxCapacity()) * totalHeight;
 
         if (level == 0) return;
 

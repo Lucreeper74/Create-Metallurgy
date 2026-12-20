@@ -91,7 +91,7 @@ public class LadleEntity extends PackageEntity {
                 for (boolean simulate : Iterate.trueAndFalse) {
                     IFluidHandler.FluidAction action = simulate ? IFluidHandler.FluidAction.SIMULATE : IFluidHandler.FluidAction.EXECUTE;
 
-                    FluidStack drained = fluidHandler.drain(LadleItem.getLadleCapacity(), action);
+                    FluidStack drained = fluidHandler.drain(LadleItem.getMaxCapacity(), action);
                     Fluid fluid = drained.getFluid();
                     if (!CMFluids.isHotFluid(fluid))
                         return;
