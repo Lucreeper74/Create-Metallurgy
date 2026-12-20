@@ -13,7 +13,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 
 public class LadleFilterItemStack extends FilterItemStack {
 
-    public String AddressFilter;
+    public String addressFilter;
     Fluid fluidFilter;
     int filledAmount;
     int comparator;
@@ -21,7 +21,7 @@ public class LadleFilterItemStack extends FilterItemStack {
     public LadleFilterItemStack(ItemStack filter) {
         super(filter);
 
-        AddressFilter = LadleItem.getAddress(filter);
+        addressFilter = LadleItem.getAddress(filter);
         fluidFilter = filter.getOrDefault(CMDataComponents.LADLE_FILTER_FLUID, Fluids.EMPTY);
         filledAmount = filter.getOrDefault(CMDataComponents.LADLE_FILTER_FLUID_AMOUNT, -1);
         comparator = filter.getOrDefault(CMDataComponents.LADLE_FILTER_COMPARATOR, 0);
@@ -33,15 +33,18 @@ public class LadleFilterItemStack extends FilterItemStack {
             return true;
 
         if (LadleItem.isLadle(stack)) {
-            boolean address_match = LadleItem.matchAddress(stack, AddressFilter) || AddressFilter.contentEquals("*");
+            boolean address_match = LadleItem.matchAddress(stack, addressFilter) || addressFilter.contentEquals("*");
 
             IFluidHandlerItem fluidHandler = stack.getCapability(Capabilities.FluidHandler.ITEM);
             if (fluidHandler == null)
                 return true;
 
-            boolean fluid_match = fluidFilter == null || fluidFilter.equals(Fluids.EMPTY) || fluidFilter.isSame(fluidHandler.getFluidInTank(0).getFluid());
-            boolean filled_match = true;
+            boolean fluid_match = fluidFilter == null ||
+                    fluidFilter.equals(Fluids.EMPTY) ||
+                    fluidFilter.isSame(fluidHandler.getFluidInTank(0).getFluid()) ||
+                    fluidFilter.isSame(stack.get(CMDataComponents.LADLE_ORDER_DATA).fluid().getFluid());
 
+            boolean filled_match = true;
             if (filledAmount >= 0) {
                 int fluidAmount = fluidHandler.getFluidInTank(0).getAmount();
 
