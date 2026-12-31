@@ -9,9 +9,6 @@
   ],
   "processing_time": 60,
   "result": {
-    "item": {
-      "count": 1,
-      "id": "createmetallurgy:slag"
-    }
+    "item": "createmetallurgy:slag"
   }
 }

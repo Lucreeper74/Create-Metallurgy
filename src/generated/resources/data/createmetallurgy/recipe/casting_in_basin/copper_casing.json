@@ -22,9 +22,6 @@
   "mold_consumed": true,
   "processing_time": 70,
   "result": {
-    "item": {
-      "count": 1,
-      "id": "create:copper_casing"
-    }
+    "item": "create:copper_casing"
   }
 }

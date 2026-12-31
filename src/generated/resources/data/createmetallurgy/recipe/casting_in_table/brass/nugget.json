@@ -12,9 +12,6 @@
   ],
   "processing_time": 6,
   "result": {
-    "item": {
-      "count": 1,
-      "id": "create:brass_nugget"
-    }
+    "item": "create:brass_nugget"
   }
 }

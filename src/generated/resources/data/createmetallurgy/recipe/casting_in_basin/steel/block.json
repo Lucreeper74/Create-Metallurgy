@@ -9,9 +9,6 @@
   ],
   "processing_time": 480,
   "result": {
-    "item": {
-      "count": 1,
-      "id": "createmetallurgy:steel_block"
-    }
+    "item": "createmetallurgy:steel_block"
   }
 }

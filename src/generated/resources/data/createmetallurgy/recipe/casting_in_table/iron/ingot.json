@@ -12,9 +12,6 @@
   ],
   "processing_time": 60,
   "result": {
-    "item": {
-      "count": 1,
-      "id": "minecraft:iron_ingot"
-    }
+    "item": "minecraft:iron_ingot"
   }
 }

@@ -6,6 +6,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -13,6 +14,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
@@ -80,16 +82,26 @@ public abstract class CastingOutput {
      */
     public static class StackOutput extends CastingOutput {
 
+        private static final MapCodec<StackOutput> FLAT = RecordCodecBuilder.mapCodec(i -> i.group(
+                ItemStack.ITEM_NON_AIR_CODEC.fieldOf("item").forGetter(s -> s.stack.getItemHolder()),
+                ExtraCodecs.intRange(1, 99).optionalFieldOf("count", 1).forGetter(s -> s.stack.getCount()),
+                DataComponentPatch.CODEC.optionalFieldOf("components", DataComponentPatch.EMPTY).forGetter(s -> s.stack.getComponentsPatch())
+        ).apply(i, (item, count, components) -> new StackOutput(new ItemStack(item, count, components))));
+
+        private static final MapCodec<StackOutput> VANILLA = RecordCodecBuilder.mapCodec(i -> i.group(
+                ItemStack.ITEM_NON_AIR_CODEC.fieldOf("id").forGetter(s -> s.stack.getItemHolder()),
+                ExtraCodecs.intRange(1, 99).optionalFieldOf("count", 1).forGetter(s -> s.stack.getCount()),
+                DataComponentPatch.CODEC.optionalFieldOf("components", DataComponentPatch.EMPTY).forGetter(s -> s.stack.getComponentsPatch())
+        ).apply(i, (item, count, components) -> new StackOutput(new ItemStack(item, count, components))));
+
         private static final MapCodec<StackOutput> NESTED = ItemStack.CODEC
                 .xmap(StackOutput::new, s -> s.stack)
                 .fieldOf("item");
 
-        private static final MapCodec<StackOutput> FLAT = RecordCodecBuilder.mapCodec(i -> i.group(
-                BuiltInRegistries.ITEM.byNameCodec().fieldOf("item").forGetter(s -> s.stack.getItem()),
-                Codec.INT.optionalFieldOf("count", 1).forGetter(s -> s.stack.getCount())
-        ).apply(i, (item, count) -> new StackOutput(new ItemStack(item, count))));
+        private static final MapCodec<StackOutput> FALLBACK = Codec.mapEither(NESTED, VANILLA)
+                .xmap(either -> either.map(o -> o, o -> o), Either::left);
 
-        public static final MapCodec<StackOutput> CODEC = Codec.mapEither(NESTED, FLAT)
+        public static final MapCodec<StackOutput> CODEC = Codec.mapEither(FLAT, FALLBACK)
                 .xmap(either -> either.map(o -> o, o -> o), Either::left);
 
         private final ItemStack stack;

@@ -9,9 +9,6 @@
   ],
   "processing_time": 480,
   "result": {
-    "item": {
-      "count": 1,
-      "id": "createmetallurgy:obdurium_block"
-    }
+    "item": "createmetallurgy:obdurium_block"
   }
 }
