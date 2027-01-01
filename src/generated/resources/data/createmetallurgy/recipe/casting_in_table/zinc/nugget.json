@@ -12,9 +12,6 @@
   ],
   "processing_time": 6,
   "result": {
-    "item": {
-      "count": 1,
-      "id": "create:zinc_nugget"
-    }
+    "item": "create:zinc_nugget"
   }
 }

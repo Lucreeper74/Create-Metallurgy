@@ -12,9 +12,6 @@
   ],
   "processing_time": 60,
   "result": {
-    "item": {
-      "count": 1,
-      "id": "minecraft:copper_ingot"
-    }
+    "item": "minecraft:copper_ingot"
   }
 }

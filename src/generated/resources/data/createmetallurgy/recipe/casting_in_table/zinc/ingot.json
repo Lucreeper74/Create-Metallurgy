@@ -12,9 +12,6 @@
   ],
   "processing_time": 60,
   "result": {
-    "item": {
-      "count": 1,
-      "id": "create:zinc_ingot"
-    }
+    "item": "create:zinc_ingot"
   }
 }

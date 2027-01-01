@@ -9,9 +9,6 @@
   ],
   "processing_time": 480,
   "result": {
-    "item": {
-      "count": 1,
-      "id": "minecraft:gold_block"
-    }
+    "item": "minecraft:gold_block"
   }
 }

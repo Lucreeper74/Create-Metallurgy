@@ -9,9 +9,6 @@
   ],
   "processing_time": 480,
   "result": {
-    "item": {
-      "count": 1,
-      "id": "create:brass_block"
-    }
+    "item": "create:brass_block"
   }
 }

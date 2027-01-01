@@ -12,9 +12,6 @@
   ],
   "processing_time": 6,
   "result": {
-    "item": {
-      "count": 1,
-      "id": "createmetallurgy:tungsten_nugget"
-    }
+    "item": "createmetallurgy:tungsten_nugget"
   }
 }

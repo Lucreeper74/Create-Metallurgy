@@ -13,9 +13,6 @@
   "mold_consumed": true,
   "processing_time": 360,
   "result": {
-    "item": {
-      "count": 1,
-      "id": "create:andesite_alloy_block"
-    }
+    "item": "create:andesite_alloy_block"
   }
 }

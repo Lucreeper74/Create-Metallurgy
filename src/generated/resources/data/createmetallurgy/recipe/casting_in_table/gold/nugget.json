@@ -12,9 +12,6 @@
   ],
   "processing_time": 6,
   "result": {
-    "item": {
-      "count": 1,
-      "id": "minecraft:gold_nugget"
-    }
+    "item": "minecraft:gold_nugget"
   }
 }

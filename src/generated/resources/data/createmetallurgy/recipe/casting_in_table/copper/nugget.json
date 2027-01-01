@@ -12,9 +12,6 @@
   ],
   "processing_time": 6,
   "result": {
-    "item": {
-      "count": 1,
-      "id": "create:copper_nugget"
-    }
+    "item": "create:copper_nugget"
   }
 }
